@@ -8,5 +8,8 @@ jobs:
   show:
     runs-on: ubuntu-latest
     steps:
-      - env: { EVENT: "${{ toJSON(github.event) }}" }
-        run: printf '%s' "$EVENT" | jq '{before, after, commits: [.commits[] | {id, message}]}'
+      - name: Show the push
+        env:
+          EVENT: ${{ toJSON(github.event) }}
+        run: |
+          printf '%s' "$EVENT" | jq '{ref, before, after, commits: [.commits[] | {id, message}], ref_env: env.GITHUB_REF}'
