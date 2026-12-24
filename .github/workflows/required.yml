@@ -1,0 +1,29 @@
+name: Required
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened]
+  merge_group:
+    types: [checks_requested]
+permissions:
+  contents: read
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: Show the event
+        env: { EVENT: "${{ toJSON(github.event) }}" }
+        run: |
+          printf '%s' "$EVENT" | jq '{action, merge_group, ref: env.GITHUB_REF, sha: env.GITHUB_SHA}'
+          git log --format='%H parents=%P tree=%T %s' -6
+      - name: Take a while in the queue
+        if: github.event_name == 'merge_group'
+        run: sleep 45
+      - name: Fail for a pull request that fails only in the queue
+        if: github.event_name == 'merge_group'
+        run: test ! -e files/fail-in-queue.txt
+      - name: Fail for a broken pull request
+        run: test ! -e files/fail-always.txt

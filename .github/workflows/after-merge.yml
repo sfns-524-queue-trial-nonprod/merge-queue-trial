@@ -1,0 +1,12 @@
+name: After merge
+on:
+  push:
+    branches: [dev]
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { EVENT: "${{ toJSON(github.event) }}" }
+        run: printf '%s' "$EVENT" | jq '{before, after, commits: [.commits[] | {id, message}]}'
